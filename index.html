@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nyújtás</title>
+<meta name="description" content="Nyújtás: animált gyakorlatok időzítővel a comb külső idegének tehermentesítésére.">
+<meta name="theme-color" content="#f4f8f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1215" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nyújtás">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f8f9,#0b1215);--card:light-dark(#ffffff,#152026);--stage:light-dark(#eef4f6,#18242b);
+  --ink:light-dark(#122329,#e8f0f2);--mute:light-dark(#5d6f77,#93a7b0);--line:light-dark(#dbe5e9,#25343b);
+  --accent:light-dark(#2e6e80,#62b6cc);--hi:light-dark(#f2541b,#ff7a45);--ok:#22b24c;--bad:#e5333b;--arrow:light-dark(#7b3fd6,#c4a2ff);
+  --glass:light-dark(rgba(255,255,255,.58),rgba(30,42,48,.55));--glass-b:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));
+  --glass-sh:light-dark(0 12px 32px rgba(20,48,57,.16),0 12px 32px rgba(0,0,0,.5));
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--font)}
+body{overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);border:1px solid var(--glass-b);box-shadow:var(--glass-sh),inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08))}
+
+/* ---- nézetek ---- */
+.view{padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 110px);max-width:720px;margin:0 auto}
+.view[hidden]{display:none}
+.top{padding:8px 4px 14px}
+.eyebrow{margin:0 0 2px;font-size:15px;font-weight:600;color:var(--accent)}
+.top h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.top p.lead{margin:6px 0 0;color:var(--mute);font-size:16px}
+.sec{margin:22px 4px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sec h2{font-size:22px;font-weight:700}
+.sec span{font-size:14px;color:var(--mute)}
+.note{background:var(--card);border-radius:20px;padding:14px 16px;margin:4px 0 14px;border:1px solid var(--line);font-size:15.5px}
+.note b{display:block;font-size:16px;margin-bottom:2px}
+.note.hot{border:2px solid var(--hi)}
+.note.zones{display:grid;gap:6px}
+.zl{display:flex;align-items:center;gap:10px}.zl i{flex:none;width:26px;height:12px;border-radius:6px;opacity:.75}
+.routine{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border:0;border-radius:27px;background:var(--accent);color:light-dark(#fff,#062028);font-weight:700;font-size:17px;margin:2px 0 8px;box-shadow:0 6px 18px light-dark(rgba(46,110,128,.3),rgba(0,0,0,.4))}
+.routine svg{width:20px;height:20px}
+.list{display:grid;gap:12px}
+.ex{display:grid;grid-template-columns:128px 1fr 18px;gap:14px;align-items:center;text-align:left;width:100%;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:22px;background:var(--card);transition:transform .15s}
+.ex:active{transform:scale(.98)}
+.thumb{border-radius:14px;overflow:hidden;background:var(--stage)}
+.ex .num{font-size:13px;color:var(--mute);font-weight:600}
+.ex h3{font-size:17px;font-weight:650;margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips b{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--stage);border:1px solid var(--line);white-space:nowrap}
+.chev{width:18px;height:18px;color:var(--mute)}
+
+/* ---- Infó ---- */
+.info{display:grid;gap:12px}
+.info .note{margin:0}
+.info ul{margin:6px 0 0;padding-left:1.15em;display:grid;gap:5px}
+.info .red{border:2px solid var(--hi)}
+.legend{display:grid;gap:8px;margin-top:6px}
+.legend span{display:flex;align-items:center;gap:10px;font-size:15px}
+.sw{flex:none;width:28px;height:10px;border-radius:5px;border:2px solid light-dark(#143039,#061014)}
+.sw.ar{border:0;height:0;border-top:3px dashed var(--arrow);border-radius:0}
+.sw.z{border:0;height:12px;opacity:.75}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--stage);margin-top:8px}
+.seg button{border:0;border-radius:12px;min-height:40px;background:transparent;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.info a{color:var(--accent);font-weight:600}
+.small{font-size:13.5px;color:var(--mute);text-align:center;margin:8px 0 0}
+
+/* ---- menüsáv (liquid glass) ---- */
+.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 6px);width:min(calc(100% - 24px),520px);height:66px;border-radius:33px;display:grid;grid-template-columns:repeat(5,1fr);padding:5px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;border-radius:28px;color:var(--mute);transition:background .2s,color .2s}
+.tab svg{width:25px;height:25px}
+.tab[aria-selected=true]{color:var(--accent);background:light-dark(rgba(46,110,128,.13),rgba(98,182,204,.18))}
+
+/* ---- lejátszó ---- */
+.player{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.player.open{transform:none;visibility:visible}
+.p-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px}
+.iconbtn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;border:0}
+.iconbtn svg{width:20px;height:20px}
+.p-pos{text-align:center;font-size:14px;font-weight:600;color:var(--mute)}
+.p-scroll{flex:1;overflow-y:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 108px);touch-action:pan-y}
+.p-in{max-width:640px;margin:0 auto}
+.p-stage{position:relative;border-radius:24px;overflow:hidden;background:var(--stage);transition:transform .22s,opacity .22s}
+.p-stage.out-l{transform:translateX(-30px);opacity:0}.p-stage.out-r{transform:translateX(30px);opacity:0}
+.p-stage .vw{position:absolute;top:10px;right:14px;font-size:13px;color:var(--mute)}
+.p-phase{padding:10px 4px 0}
+.p-phase .lab{font-size:15px;font-weight:600;min-height:2.6em;display:flex;align-items:center;gap:8px}
+.p-phase .lab::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--hi)}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:var(--hi)}
+.p-head{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin:16px 4px 6px}
+.p-head h2{font-size:24px;font-weight:750;letter-spacing:-.01em}
+.p-head .chips{margin-top:8px}
+.ring{position:relative;width:112px;height:112px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .big{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .big b{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.ring .big span{font-size:12px;color:var(--mute);font-weight:600;margin-top:3px}
+.ring.done .big b{color:var(--ok)}
+.ring.none{display:none}
+.p-steps{margin:10px 4px 0;padding-left:1.2em;display:grid;gap:6px}
+.p-tip{margin:10px 4px 0;font-size:15px;color:var(--mute)}
+.p-next{margin:12px 4px 0;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:600;display:none}
+.p-next.show{display:block}
+.p-ctl{position:fixed;z-index:31;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 6px);width:min(calc(100% - 24px),520px);height:72px;border-radius:36px;display:grid;grid-template-columns:60px 1fr 60px;gap:8px;align-items:center;padding:6px}
+.p-ctl .nav{height:60px;border-radius:30px;border:0;background:transparent;display:grid;place-items:center}
+.p-ctl .nav svg{width:26px;height:26px}
+.p-ctl .nav:disabled{opacity:.3}
+.p-ctl .main{height:60px;border-radius:30px;border:0;background:var(--accent);color:light-dark(#fff,#062028);font-weight:750;font-size:18px}
+.p-ctl .main.pause{background:var(--hi);color:#fff}
+.p-ctl .main:disabled{background:var(--stage);color:var(--mute);cursor:default}
+@media (min-width:700px){.ex{grid-template-columns:180px 1fr 18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="views"></main>
+
+<nav class="tabbar glass" role="tablist" aria-label="Fülek" id="tabbar"></nav>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Gyakorlat lejátszó">
+  <div class="p-top">
+    <button class="iconbtn glass" id="pClose" aria-label="Bezárás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="p-pos" id="pPos"></div><span></span>
+  </div>
+  <div class="p-scroll" id="pScroll"><div class="p-in">
+    <div class="p-stage" id="pStage"></div>
+    <div class="p-phase"><div class="lab" id="pLab"></div><div class="bar"><i id="pBar"></i></div></div>
+    <div class="p-head"><div><h2 id="pTitle"></h2><div class="chips" id="pDose"></div></div>
+      <div class="ring" id="pRing"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="pArc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="big"><b id="pBig"></b><span id="pSub"></span></div></div></div>
+    <div class="p-next" id="pNext"></div>
+    <ol class="p-steps" id="pSteps"></ol>
+    <p class="p-tip" id="pTip"></p>
+  </div></div>
+  <div class="p-ctl glass">
+    <button class="nav" id="pPrev" aria-label="Előző gyakorlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="main" id="pMain">Indítás</button>
+    <button class="nav" id="pNextBtn" aria-label="Következő gyakorlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(()=>{
+'use strict';
+const {EX,GROUPS,frame,frameKey,shell,cycle,esc,injectCSS}=NY;
+injectCSS();
+const $=id=>document.getElementById(id);
+const I={
+  most:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+  nyujtas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6M12 9l-6-3M12 9l6-3M12 13.5l-4 7M12 13.5l5 3.5 2 4"/></svg>',
+  erosites:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/></svg>',
+  henger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="6" cy="12" rx="3" ry="6"/><path d="M6 6h12a3 6 0 0 1 0 12H6"/><ellipse cx="6" cy="12" rx="1" ry="2"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.2"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'
+};
+const TABS=[
+  {id:'most',t:'Most',eyebrow:'Ha éppen érzéketlen',groups:['most'],lead:'Fekvés közben jön a zsibbadás? Hajlítsd be a csípődet.'},
+  {id:'nyujtas',t:'Nyújtás',eyebrow:'Naponta 1–2 alkalom',groups:['nyujtas','ideg'],lead:'A csípő elejét és a comb külső oldalát lazítják.'},
+  {id:'erosites',t:'Erősítés',eyebrow:'Hetente 3×',groups:['erosites'],lead:'Az erős farizom tehermentesíti a csípő elejét.'},
+  {id:'henger',t:'Henger',eyebrow:'Hengerezés',groups:['henger'],lead:'Lassan gurulj, gyakorlatonként 60 mp-ig.'},
+  {id:'info',t:'Infó',eyebrow:'Szokások és figyelmeztetések',lead:''}
+];
+const exOf=tab=>EX.filter(e=>tab.groups.includes(e.g));
+const chips=e=>e.dose.map(d=>`<b>${esc(d)}</b>`).join('');
+
+/* ---------- nézetek ---------- */
+function exCard(e){return`<button class="ex" data-id="${e.id}"><div class="thumb">${shell(e)}</div><div><span class="num">${e.n}. gyakorlat</span><h3>${esc(e.t)}</h3><div class="chips">${chips(e)}</div></div>${I.chev}</button>`}
+function tabHTML(tab){
+  let h=`<header class="top"><p class="eyebrow">${esc(tab.eyebrow)}</p><h1>${esc(tab.t)}</h1>${tab.lead?`<p class="lead">${esc(tab.lead)}</p>`:''}</header>`;
+  if(tab.id==='info')return h+INFO;
+  if(tab.id==='most')h+=`<div class="note hot"><b>Most zsibbad?</b>Húzd fel a bal térdedet a mellkasodhoz, és tartsd 10–20 mp-ig. Általában ennyi idő alatt visszajön az érzés.</div>`;
+  if(tab.id==='henger')h+=`<div class="note zones"><div class="zl"><i style="background:var(--ok)"></i>Zöld: itt hengerezz.</div><div class="zl"><i style="background:var(--bad)"></i>Piros: kerüld. A csípőcsont elejét, a comb felső-külső részét és a derekat ne hengerezd.</div></div>`;
+  const list=exOf(tab),timed=list.filter(e=>e.timer);
+  if(timed.length>1)h+=`<button class="routine" data-routine="${tab.id}">${I.play}Rutin indítása · ${timed.length} gyakorlat</button>`;
+  for(const gid of tab.groups){
+    const g=GROUPS.find(x=>x.id===gid),items=list.filter(e=>e.g===gid);
+    if(tab.groups.length>1)h+=`<div class="sec"><h2>${esc(g.t)}</h2><span>${items.length} gyakorlat</span></div>`;
+    h+=`<div class="list">${items.map(exCard).join('')}</div>`;
+  }
+  return h;
+}
+const INFO=`<div class="info">
+<div class="note"><b>A lényeg</b>A panasz akkor jön, ha órákig kinyújtott csípővel fekszel; a térd felhúzására általában 10 mp alatt elmúlik. A cél: a csípő eleje legyen nyomásmentes. Elöl nyújts, hátul (a farizmot) erősítsd.</div>
+<div class="note"><b>Szokások</b><ul>
+<li>Ne feküdj órákig kinyújtott csípővel; hanyatt fekve tegyél párnát a térded alá.</li>
+<li>Ha fekve zsibbadni kezd, húzd fel a térdedet a mellkasodhoz.</li>
+<li>Ülés közben óránként állj fel, és csináld meg a csípőhajlító-nyújtást.</li>
+<li>Nyújtás naponta 1–2 alkalommal, erősítés hetente háromszor.</li>
+<li>Nyújtáskor lassan menj bele, ne rugózz. Ha bizsereg vagy érzéketlen lesz a combod, vegyél vissza.</li></ul></div>
+<div class="note"><b>Hengerezés</b><ul>
+<li>Ne hengerezd és ne masszírozd a csípőcsont elejét és a comb felső-külső részét.</li>
+<li>Az ágyéki gerincre (a derekadra) közvetlenül ne tegyél hengert.</li></ul></div>
+<div class="note red"><b>Mikor menj orvoshoz</b><ul>
+<li>Ha nappal is tartósan érzéketlen a combod, vagy nő a terület.</li>
+<li>Ha gyengül a lábad, vagy derékfájás társul hozzá.</li>
+<li>Ha 4–6 hét rendszeres torna után sem javul.</li>
+<li><b style="display:inline">Azonnal</b>, ha az ágyék vagy a nemi szervek környéke is érzéketlen, vagy megváltozik a vizelet- vagy székletürítés.</li></ul></div>
+<div class="note"><b>Jelmagyarázat</b><div class="legend">
+<span><i class="sw" style="background:var(--hi)"></i>bal láb (érintett oldal)</span>
+<span><i class="sw" style="background:var(--accent)"></i>közeli testrészek</span>
+<span><i class="sw" style="background:light-dark(#a9c3cc,#3f5a64)"></i>távoli testrészek</span>
+<span><i class="sw ar"></i>a mozgás iránya</span>
+<span><i class="sw z" style="background:var(--ok)"></i>itt hengerezz</span>
+<span><i class="sw z" style="background:var(--bad)"></i>kerüld</span></div>
+<p style="margin:8px 0 0;font-size:15px;color:var(--mute)">A figura a bal oldalt mutatja; a jobb oldalra tükörképként csináld.</p></div>
+<div class="note"><b>Téma</b><div class="seg" id="themeSeg"><button data-t="auto">Auto</button><button data-t="light">Világos</button><button data-t="dark">Éjszakai</button></div></div>
+<div class="note"><b>Telepítés iPhone-ra</b>Safariban: Megosztás → „Főképernyőhöz adás”. Utána internet nélkül is működik.<br><a href="nyujtas.html">Nyomtatható gyakorlatlap (mind a 14)</a></div>
+<p class="small">Általános tájékoztatás, nem helyettesíti a gyógytornászt vagy az orvost.</p>
+</div>`;
+
+const views=$('views'),tabbar=$('tabbar');
+views.innerHTML=TABS.map(t=>`<section class="view" id="v-${t.id}" role="tabpanel" hidden>${tabHTML(t)}</section>`).join('');
+tabbar.innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-tab="${t.id}" aria-selected="false" aria-controls="v-${t.id}">${I[t.id]}<span>${esc(t.t)}</span></button>`).join('');
+
+let thumbs=[],cur='';
+function showTab(id){
+  cur=id;
+  for(const t of TABS){$('v-'+t.id).hidden=t.id!==id}
+  for(const b of tabbar.children)b.setAttribute('aria-selected',String(b.dataset.tab===id));
+  thumbs=[...$('v-'+id).querySelectorAll('.ex')].map(el=>({el,ex:EX.find(e=>e.id===el.dataset.id),g:el.querySelector('.ny-dyn'),vis:true}));
+  thumbs.forEach(t=>{t.g.innerHTML=frameKey(t.ex,1).svg;io.observe(t.el)});
+  window.scrollTo(0,0);
+  try{localStorage.setItem('ny-tab',id)}catch(e){}
+}
+const io=new IntersectionObserver(en=>{for(const x of en){const t=thumbs.find(t=>t.el===x.target);if(t)t.vis=x.isIntersecting}});
+tabbar.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showTab(b.dataset.tab)});
+views.addEventListener('click',e=>{
+  const c=e.target.closest('.ex');
+  if(c){const tab=TABS.find(t=>t.id===cur);const list=exOf(tab);openPlayer(list,list.findIndex(x=>x.id===c.dataset.id),false);return}
+  const r=e.target.closest('[data-routine]');
+  if(r){const tab=TABS.find(t=>t.id===r.dataset.routine);openPlayer(exOf(tab).filter(x=>x.timer),0,true);return}
+  const s=e.target.closest('#themeSeg button');if(s)setTheme(s.dataset.t);
+});
+
+/* ---------- téma ---------- */
+function setTheme(t){
+  if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
+  try{localStorage.setItem('ny-theme',t)}catch(e){}
+}
+
+/* ---------- hang, ébren tartás ---------- */
+let actx=null;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(){
+  if(!actx)return;const t0=actx.currentTime;
+  [[0,880],[.2,880],[.4,1320]].forEach(([d,f])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.35,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.16);o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.18)});
+}
+let wake=null;
+async function keepAwake(on){try{if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+
+/* ---------- lejátszó ---------- */
+const player=$('player'),pStage=$('pStage');
+const S={open:false,list:[],idx:0,routine:false,state:'idle',run:0,aclock:0,next:0,g:null,last:''};
+// state: idle | running | paused | done
+const total=e=>e.timer?(e.timer.sec?e.timer.sec*1000:e.timer.reps*cycle(e)):0;
+function openPlayer(list,idx,routine){
+  S.list=list;S.routine=routine;S.open=true;player.classList.add('open');document.body.style.overflow='hidden';
+  load(idx,routine);
+  if(routine)start();
+}
+function closePlayer(){S.open=false;S.state='idle';S.next=0;player.classList.remove('open');document.body.style.overflow='';keepAwake(false)}
+function load(idx,dirn){
+  S.idx=idx;const e=S.list[idx];S.state='idle';S.run=0;S.aclock=0;S.next=0;S.last='';
+  pStage.innerHTML=shell(e)+`<span class="vw">${esc(e.view)}</span>`;S.g=pStage.querySelector('.ny-dyn');
+  $('pTitle').textContent=e.t;$('pDose').innerHTML=chips(e);
+  $('pSteps').innerHTML=e.steps.map(s=>`<li>${esc(s)}</li>`).join('');
+  $('pTip').textContent=e.tip||'';$('pTip').hidden=!e.tip;
+  $('pPos').textContent=(S.routine?'Rutin · ':'')+`${idx+1} / ${S.list.length}`;
+  $('pPrev').disabled=idx===0;$('pNextBtn').disabled=idx===S.list.length-1;
+  $('pNext').classList.remove('show');
+  $('pScroll').scrollTop=0;
+  if(dirn==='l'||dirn==='r'){pStage.classList.add(dirn==='l'?'out-r':'out-l');requestAnimationFrame(()=>requestAnimationFrame(()=>pStage.classList.remove('out-l','out-r')))}
+  paintPlayer(0);
+}
+function go(d,auto){
+  const n=S.idx+d;if(n<0||n>=S.list.length)return;
+  load(n,d>0?'l':'r');if(auto)start();
+}
+function start(){
+  const e=S.list[S.idx];if(!e.timer)return;
+  unlockAudio();
+  if(S.state==='idle'||S.state==='done'){S.run=0;S.aclock=0}
+  S.state='running';S.next=0;$('pNext').classList.remove('show');keepAwake(true);
+}
+function pause(){S.state='paused';keepAwake(false)}
+function finish(){
+  S.state='done';beep();keepAwake(S.routine);
+  if(S.routine){
+    if(S.idx<S.list.length-1){S.next=4000;}
+    else{$('pNext').textContent='A rutin kész. Szép munka!';$('pNext').classList.add('show');keepAwake(false)}
+  }
+}
+$('pMain').addEventListener('click',()=>{
+  if(S.state==='running')pause();else start();
+});
+$('pPrev').addEventListener('click',()=>go(-1,S.routine&&S.state!=='idle'));
+$('pNextBtn').addEventListener('click',()=>go(1,S.routine));
+$('pClose').addEventListener('click',closePlayer);
+document.addEventListener('keydown',e=>{
+  if(!S.open)return;
+  if(e.key==='Escape')closePlayer();else if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);
+  else if(e.key===' '){e.preventDefault();$('pMain').click()}
+});
+// lapozás húzással
+let sx=null,sy=0;
+$('pScroll').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+$('pScroll').addEventListener('pointerup',e=>{
+  if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1,S.routine&&S.state!=='idle');
+});
+$('pScroll').addEventListener('pointercancel',()=>{sx=null});
+
+const ARC=326.7;
+function paintPlayer(){
+  const e=S.list[S.idx],T=total(e),ring=$('pRing'),main=$('pMain');
+  const r=frame(e,S.aclock);S.g.innerHTML=r.svg;
+  if(r.st.lab!==S.last){$('pLab').textContent=r.st.lab;S.last=r.st.lab}
+  $('pBar').style.width=(r.st.moving?0:r.st.hold*100).toFixed(1)+'%';
+  ring.classList.toggle('none',!e.timer);ring.classList.toggle('done',S.state==='done');
+  if(!e.timer){main.textContent='Fekvési tanács';main.disabled=true;main.classList.remove('pause');return}
+  main.disabled=false;
+  const k=Math.min(1,S.run/T);
+  $('pArc').style.strokeDashoffset=(ARC*k).toFixed(1);
+  if(S.state==='done'){$('pBig').textContent='✓';$('pSub').textContent='kész'}
+  else if(e.timer.sec){$('pBig').textContent=Math.ceil((T-S.run)/1000);$('pSub').textContent='másodperc'}
+  else{$('pBig').textContent=Math.min(e.timer.reps,Math.floor(S.run/cycle(e)));$('pSub').textContent=`/ ${e.timer.reps} ismétlés`}
+  main.textContent={idle:'Indítás',running:'Szünet',paused:'Folytatás',done:'Újra'}[S.state];
+  main.classList.toggle('pause',S.state==='running');
+  if(S.next>0){$('pNext').textContent=`Következő: ${S.list[S.idx+1].t} · ${Math.ceil(S.next/1000)}`;$('pNext').classList.add('show')}
+}
+
+/* ---------- fő ciklus ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=null,tclock=0;
+function loop(ts){
+  const raw=last==null?0:ts-last,dt=Math.min(raw,100);last=ts;
+  if(S.open){
+    if(S.state==='running'){
+      S.run+=raw;S.aclock=S.run;
+      if(S.run>=total(S.list[S.idx])){S.run=total(S.list[S.idx]);finish()}
+    }else if(S.state!=='paused'&&!reduce)S.aclock+=dt;
+    if(S.next>0){S.next-=raw;if(S.next<=0){S.next=0;go(1,true)}}
+    paintPlayer();
+  }else if(!reduce){
+    tclock+=dt;
+    for(const t of thumbs)if(t.vis)t.g.innerHTML=frame(t.ex,tclock).svg;
+  }
+  requestAnimationFrame(loop);
+}
+
+let th='auto',tb='most';
+try{th=localStorage.getItem('ny-theme')||'auto';tb=localStorage.getItem('ny-tab')||'most'}catch(e){}
+setTheme(th);showTab(TABS.some(t=>t.id===tb)?tb:'most');
+requestAnimationFrame(loop);
+window.__ny={showTab,openPlayer:(id,routine)=>{const e=EX.find(x=>x.id===id);const tab=TABS.find(t=>t.groups&&t.groups.includes(e.g));const l=routine?exOf(tab).filter(x=>x.timer):exOf(tab);openPlayer(l,l.indexOf(e),routine)},S,setTheme};
+
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>

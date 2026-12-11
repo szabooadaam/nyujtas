@@ -1,0 +1,5 @@
+# személyes átadási jegyzet, nem kell a nyilvános repóba
+CLAUDE.md
+.claude/
+__pycache__/
+tools/_icon.html

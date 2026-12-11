@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Napi csípőtorna</title>
+<meta name="claude:search" content="Animált gyakorlatlap kilenc csípő- és combgyakorlattal: nyújtások, idegcsúsztatás és erősítés. Minden kártyán egy mozgó pálcikafigura mutatja a mozdulatot, mellette rövid leírás és adagolás. Olyan, mint egy gyógytornász által kiadott otthoni gyakorlatlap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nyugodt, gyakorlatias, mint egy gyógytornász kiadott lapja
+   IDEA: otthoni gyakorlatlap, ahol a rajzok mozognak
+   PICTURE: minden kártya tetején nagy, mozgó pálcikafigura; a bal láb narancs
+   COLOUR and TYPE: fehér alap, mély petrol tinta, egy narancs kiemelés; Archivo + Inter
+   LAYOUT: fejléc jelmagyarázattal, kártyarács (telefonon egy oszlop), végén figyelmeztetés */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f171b);--ink:light-dark(#14262e,#e6eef1);--mute:light-dark(#5a6b73,#9fb0b8);--far:light-dark(#a3b3ba,#53646c);--hi:light-dark(#f2541b,#ff7a45);--panel:light-dark(#eef4f6,#172228);--line:light-dark(#d5e0e4,#2a3840);--prop:light-dark(#dbe6ea,#24323a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .in{max-width:1240px;margin:0 auto;display:grid;gap:14px}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+.lead{max-width:62ch;margin:0;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:28px;height:7px;border-radius:4px;display:inline-block}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+</style>
+<header class="band"><div class="in">
+  <h1>Napi csípőtorna</h1>
+  <p class="lead">Kilenc gyakorlat a comb külső idegének tehermentesítésére: nyújtás, finom idegcsúsztatás és erősítés. A figura a bal oldalt mutatja; a jobb oldalra tükörképként csináld, de a bal a fontosabb.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--hi)"></i>bal láb (érintett oldal)</span>
+    <span><i class="sw" style="background:var(--ink)"></i>közeli végtagok</span>
+    <span><i class="sw" style="background:var(--far)"></i>távoli végtagok</span>
+  </div>
+  <div class="ctl"><button id="play" type="button" aria-pressed="true">Szünet</button></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.stage{background:var(--panel);position:relative}
+.stage svg{display:block;width:100%;height:auto;aspect-ratio:320/236}
+.ph{font-size:14px;font-weight:600;color:var(--ink);padding:8px 16px 10px;min-height:3.2em;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.ph::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--hi)}
+.view{position:absolute;top:10px;right:12px;font-size:13px;color:var(--mute)}
+.body{padding:16px 18px 20px;display:grid;gap:10px}
+.num{font:600 13px Inter,sans-serif;color:var(--mute)}
+h2{font-size:21px;font-weight:600}
+.dose{display:flex;flex-wrap:wrap;gap:6px}
+.dose b{font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);padding:3px 10px;border-radius:12px;white-space:nowrap}
+.body ol{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.tip{font-size:14px;color:var(--mute);margin:0}
+.limb{stroke-linecap:round;stroke-linejoin:round;fill:none}
+</style>
+<main class="band"><div class="grid" id="grid"></div></main>
+
+<style>
+.warn{max-width:1240px;margin:0 auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.warn div{border-radius:16px;padding:18px 20px;background:var(--panel)}
+.warn h3{font:600 17px Inter,sans-serif;margin:0 0 6px}
+.warn ul{margin:0;padding-left:1.1em}
+.warn .red{border:2px solid var(--hi)}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 32px}
+</style>
+<section class="band" style="padding-top:0"><div class="warn">
+  <div><h3>Hogyan csináld</h3><ul>
+    <li>Nyújtásoknál lassan menj bele, és ne rugózz. Naponta 1–2 alkalom elég.</li>
+    <li>Az erősítést hetente háromszor végezd.</li>
+    <li>Ha nyújtás közben bizsereg vagy érzéketlen lesz a combod, vegyél vissza a mozdulatból.</li>
+    <li>Ülés közben óránként állj fel, és csináld meg az 1. gyakorlatot.</li>
+  </ul></div>
+  <div class="red"><h3>Mikor menj orvoshoz</h3><ul>
+    <li>Ha nappal is tartósan érzéketlen a combod, vagy nő a terület.</li>
+    <li>Ha gyengül a lábad, vagy derékfájás társul hozzá.</li>
+    <li>Ha 4–6 hét rendszeres torna után sem javul.</li>
+    <li><b>Azonnal</b>, ha az ágyék vagy a nemi szervek környéke is érzéketlen, vagy megváltozik a vizelet- vagy székletürítés.</li>
+  </ul></div>
+</div></section>
+<footer>Általános tájékoztatás, nem helyettesíti a gyógytornászt vagy az orvost.</footer>
+
+<script>
+{
+const TL=62,SHL=54,HD=15,HR=12,UA=32,FA=31,TH=46,SN=46,FT=13;
+const rad=d=>d*Math.PI/180, dir=a=>[Math.sin(rad(a)),-Math.cos(rad(a))];
+const add=(p,a,l)=>{const d=dir(a);return[p[0]+d[0]*l,p[1]+d[1]*l]};
+const ang=(p,q)=>Math.atan2(q[0]-p[0],-(q[1]-p[1]))*180/Math.PI;
+function ik(H,T,l1,l2,s){
+  let dx=T[0]-H[0],dy=T[1]-H[1],d=Math.hypot(dx,dy);
+  d=Math.max(Math.abs(l1-l2)+.01,Math.min(d,l1+l2-.01));
+  const b=Math.atan2(dx,-dy)*180/Math.PI;
+  const al=Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d))*180/Math.PI;
+  const J=add(H,b+s*al,l1),E=add(H,b,d);return[J,E];
+}
+function limb(H,sp,l1,l2){
+  if(sp.k)return[sp.k,sp.a];
+  if(sp.a)return ik(H,sp.a,l1,l2,sp.s);
+  if(sp.h)return ik(H,sp.h,l1,l2,sp.s);
+  const J=add(H,sp.th??sp.u,l1);return[J,add(J,sp.sh??sp.f2,l2)];
+}
+const FLOOR='<line x1="40" y1="301" x2="380" y2="301" stroke="var(--line)" stroke-width="3"/>';
+const P={
+  floor:FLOOR,
+  bed:FLOOR+'<rect x="40" y="236" width="218" height="16" rx="5" fill="var(--prop)"/><rect x="48" y="250" width="8" height="51" fill="var(--prop)"/><rect x="244" y="250" width="8" height="51" fill="var(--prop)"/>',
+  wall:FLOOR+'<rect x="282" y="66" width="22" height="235" fill="var(--prop)"/>',
+  mat:'<rect x="66" y="186" width="300" height="132" rx="10" fill="var(--prop)"/>'
+};
+// póz: p medence, t törzsszög (0=fel, 90=jobbra) vagy n nyak-cél, h fejszög, L/R láb, aL/aR kar
+const EX=[
+{t:'Csípőhajlító-nyújtás féltérdelésben',dose:['30 mp','2–3× oldalanként','naponta'],prop:'floor',view:'oldalnézet',
+ steps:['Térdelj a bal térdedre, a jobb talpad legyen elöl.','Feszítsd meg a farizmodat, és billentsd hátra a medencédet; ne homoríts.','Told a csípődet néhány centit előre, amíg a bal lágyékodban nyújtást érzel.'],
+ keys:[
+  {lab:'Kiinduló helyzet: térdelés, egyenes törzs',tr:1600,hold:1200,P:{p:[180,252],t:0,L:{a:[128,296],s:-1,f:245},R:{a:[232,297],s:-1,f:90},aL:{h:[186,252],s:1},aR:{h:[183,252],s:1}}},
+  {lab:'Medence hátra, csípő előre: tartsd 30 mp-ig',tr:1800,hold:2800,P:{p:[194,257],t:-4,L:{a:[128,296],s:-1,f:245},R:{a:[232,297],s:-1,f:90},aL:{h:[198,257],s:1},aR:{h:[195,257],s:1}}}]},
+{t:'Thomas-nyújtás az ágy szélén',dose:['30 mp','2–3× oldalanként','naponta'],prop:'bed',view:'oldalnézet',
+ steps:['Feküdj az ágy végére úgy, hogy a bal lábad szabadon lelógjon.','Két kézzel húzd a jobb térdedet a mellkasodhoz.','Hajlítsd a bal sarkadat az ágy felé; a csípőd maradjon lent, ne homoríts.'],
+ keys:[
+  {lab:'Jobb térd a mellkason, a bal láb lazán lóg',tr:1600,hold:1200,P:{p:[252,226],t:270,h:270,R:{th:320,sh:120,f:40},L:{th:100,sh:176,f:110},aL:{h:[224,193],s:-1},aR:{h:[222,193],s:-1}}},
+  {lab:'Bal sarok az ágy alá: tartsd 30 mp-ig',tr:1800,hold:2800,P:{p:[252,226],t:270,h:270,R:{th:320,sh:120,f:40},L:{th:103,sh:222,f:205},aL:{h:[224,193],s:-1},aR:{h:[222,193],s:-1}}}]},
+{t:'Négyfejű combizom-nyújtás állva',dose:['30 mp','2–3× oldalanként','naponta'],prop:'floor',view:'oldalnézet',
+ steps:['Állj egyenesen, a jobb kezeddel támaszkodj meg, ha kell.','Fogd meg a bal bokádat, és húzd a sarkadat a farod felé.','A térdeid maradjanak egymás mellett, a medencédet billentsd kicsit hátra.'],
+ keys:[
+  {lab:'Egyenes állás',tr:1600,hold:1000,P:{p:[200,205],t:0,R:{a:[204,297],s:-1,f:90},L:{th:180,sh:180,f:90},aL:{h:[200,203],s:1},aR:{h:[204,203],s:1}}},
+  {lab:'Bal sarok a far felé: tartsd 30 mp-ig',tr:1900,hold:2800,P:{p:[200,205],t:6,R:{a:[204,297],s:-1,f:90},L:{th:196,sh:350,f:300},aL:{h:[181,205],s:1},aR:{h:[255,160],s:1}}}]},
+{t:'Comb külső oldala a falnál',dose:['30 mp','2–3× oldalanként','naponta'],prop:'wall',view:'szemből',front:1,order:['L','aR','R','body','aL'],
+ steps:['Állj a bal oldaladdal a fal mellé, a bal kezeddel támaszkodj.','Keresztezd a bal lábadat a jobb mögött.','Told a csípődet a fal felé, a felsőtested dőljön kicsit el a faltól.'],
+ keys:[
+  {lab:'Bal láb keresztben a jobb mögött',tr:1600,hold:1200,P:{p:[200,212],t:0,L:{a:[186,297],s:1,f:255},R:{a:[198,297],s:1,f:105},aL:{h:[226,262],s:-1},aR:{h:[176,262],s:1}}},
+  {lab:'Csípő a fal felé: tartsd 30 mp-ig',tr:1800,hold:2800,P:{p:[220,216],t:-12,L:{a:[186,297],s:1,f:255},R:{a:[198,297],s:1,f:105},aL:{h:[278,165],s:1},aR:{h:[204,216],s:1}}}]},
+{t:'Farizom-nyújtás („4-es”)',dose:['30 mp','2–3× oldalanként','naponta'],prop:'floor',view:'oldalnézet',
+ steps:['Feküdj a hátadra, a talpaid legyenek a földön.','Tedd a bal bokádat a jobb térded fölé.','Fogd meg a jobb combodat, és húzd a mellkasod felé, amíg a bal farizmodban nyújtást érzel.'],
+ keys:[
+  {lab:'Bal boka a jobb térdre',tr:1500,hold:1200,P:{p:[232,289],t:270,h:270,R:{th:45,sh:160,f:95},L:{k:[274,272],a:[262,255],f:60},aL:{h:[240,297],s:-1},aR:{h:[238,297],s:-1}}},
+  {lab:'Jobb comb a mellkas felé: tartsd 30 mp-ig',tr:1800,hold:2800,P:{p:[232,289],t:270,h:270,R:{th:4,sh:94,f:2},L:{k:[266,258],a:[240,240],f:60},aL:{h:[236,250],s:-1},aR:{h:[234,250],s:-1}}}]},
+{t:'Idegcsúsztatás oldalfekvésben',dose:['10 ismétlés','lassan','ne tartsd ki'],prop:'mat',view:'felülnézet',
+ steps:['Feküdj a jobb oldaladra, a bal térded legyen behajlítva.','Vidd a bal combodat hátra, közben a fejedet hajtsd hátra.','Hozd a combodat előre, a fejedet pedig előre, az állad a mellkasod felé.'],
+ tip:'Ezzel nem nyújtod az ideget, csak finoman mozgatod a helyén. Nem szabad fájnia vagy erősen bizseregnie.',
+ keys:[
+  {lab:'Comb előre, fej előre',tr:1300,hold:300,P:{p:[240,240],t:270,h:302,L:{th:45,sh:135,f:225},R:{th:100,sh:125,f:215},aL:{h:[205,203],s:-1},aR:{h:[130,236],s:1}}},
+  {lab:'Comb hátra, fej hátra',tr:1300,hold:300,P:{p:[240,240],t:270,h:244,L:{th:112,sh:200,f:290},R:{th:100,sh:125,f:215},aL:{h:[205,203],s:-1},aR:{h:[130,236],s:1}}}]},
+{t:'Farizomhíd',dose:['3 × 10–15','hetente 3×'],prop:'floor',view:'oldalnézet',
+ steps:['Feküdj a hátadra, a térdeid legyenek behajlítva, a talpaid a földön.','Feszítsd meg a farizmodat, és emeld meg a csípődet, amíg a törzsed és a combod egy vonalba kerül.','Tartsd meg 2 mp-ig, majd lassan engedd le.'],
+ keys:[
+  {lab:'Talp a földön, térd behajlítva',tr:1200,hold:700,P:{p:[212,289],n:[150,289],h:270,R:{a:[272,297],s:-1,f:95},L:{a:[277,297],s:-1,f:95},aL:{h:[226,297],s:-1},aR:{h:[223,297],s:-1}}},
+  {lab:'Farizom megfeszít, csípő fel: 2 mp',tr:1300,hold:1200,P:{p:[208,255],n:[150,287],h:262,R:{a:[272,297],s:-1,f:95},L:{a:[277,297],s:-1,f:95},aL:{h:[226,297],s:-1},aR:{h:[223,297],s:-1}}}]},
+{t:'Kagyló (clamshell)',dose:['3 × 10–15','hetente 3×'],prop:'floor',view:'szemből',front:1,feet:0,order:['aR','R','body','L','aL'],
+ steps:['Feküdj a jobb oldaladra, a térdeidet hajlítsd be kb. 45 fokban.','A sarkaid maradjanak egymáson.','Nyisd fel a bal térdedet, de a medencéd ne forduljon hátra; lassan engedd vissza.'],
+ keys:[
+  {lab:'Oldalfekvés, sarkak együtt',tr:1100,hold:500,P:{p:[232,282],t:270,h:270,R:{k:[266,293],a:[298,296],f:0},L:{k:[266,283],a:[298,289],f:0},aR:{h:[118,288],s:1},aL:{h:[226,270],s:-1}}},
+  {lab:'Felső térd nyit, a sarkak összeérnek',tr:1100,hold:700,P:{p:[232,282],t:270,h:270,R:{k:[266,293],a:[298,296],f:0},L:{k:[262,248],a:[297,288],f:0},aR:{h:[118,288],s:1},aL:{h:[226,270],s:-1}}}]},
+{t:'Oldalfekvéses lábemelés',dose:['3 × 10–15','hetente 3×'],prop:'floor',view:'szemből',front:1,feet:0,order:['aR','R','body','L','aL'],
+ steps:['Feküdj a jobb oldaladra, az alsó lábadat kicsit hajlíthatod a stabilitásért.','A felső (bal) lábadat nyújtva, a sarkadat vezetve emeld fel kb. 30–40 fokig.','A lábfejed előre nézzen, ne felfelé; lassan engedd vissza.'],
+ keys:[
+  {lab:'Oldalfekvés, lábak egymáson',tr:1100,hold:500,P:{p:[232,282],t:270,h:270,R:{th:92,sh:92,f:0},L:{th:100,sh:100,f:0},aR:{h:[118,288],s:1},aL:{h:[226,270],s:-1}}},
+  {lab:'Felső láb fel, nyújtva',tr:1100,hold:700,P:{p:[232,282],t:270,h:270,R:{th:92,sh:92,f:0},L:{th:66,sh:66,f:0},aR:{h:[118,288],s:1},aL:{h:[226,270],s:-1}}}]}
+];
+const lerp=(a,b,k)=>{
+  if(typeof a==='number')return a+(b-a)*k;
+  if(Array.isArray(a))return a.map((v,i)=>lerp(v,b[i],k));
+  if(a&&typeof a==='object'){const o={};for(const key in a)o[key]=lerp(a[key],b[key],k);return o}
+  return a;
+};
+const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
+function poseAt(ex,ms){
+  const K=ex.keys,tot=K.reduce((s,k)=>s+k.tr+k.hold,0);let t=ms%tot;
+  for(let i=0;i<K.length;i++){
+    const prev=K[(i-1+K.length)%K.length],k=K[i];
+    if(t<k.tr)return{P:lerp(prev.P,k.P,ease(t/k.tr)),lab:k.lab};
+    t-=k.tr;if(t<k.hold)return{P:k.P,lab:k.lab};t-=k.hold;
+  }
+  return{P:K[0].P,lab:K[0].lab};
+}
+const ln=(a,b,c,w)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" class="limb"/>`;
+function figure(ex,P){
+  const p=P.p,t=P.n?ang(p,P.n):P.t,front=ex.front,perp=dir(t+90);
+  const neck=add(p,t,TL),sh=add(p,t,SHL),head=add(neck,P.h??t,HD);
+  const off=(q,s,l)=>front?[q[0]+perp[0]*l*s,q[1]+perp[1]*l*s]:q;
+  const hip={L:off(p,1,10),R:off(p,-1,10)},shd={L:off(sh,1,17),R:off(sh,-1,17)};
+  const part={};
+  for(const s of['L','R']){
+    const sp=P[s],[k,a]=limb(hip[s],sp,TH,SN),c=s==='L'?'var(--hi)':(front?'var(--ink)':'var(--far)');
+    let o=ln(hip[s],k,c,9)+ln(k,a,c,8);
+    if(ex.feet!==0)o+=ln(a,add(a,sp.f,FT),c,6);
+    part[s]=o;
+    const as=P['a'+s],[e,h]=limb(shd[s],as,UA,FA),ac=(s==='L'||front)?'var(--ink)':'var(--far)';
+    part['a'+s]=ln(shd[s],e,ac,7)+ln(e,h,ac,6);
+  }
+  let body=ln(p,neck,'var(--ink)',11)+ln(neck,head,'var(--ink)',6);
+  if(front)body+=ln(shd.L,shd.R,'var(--ink)',8)+ln(hip.L,hip.R,'var(--ink)',9);
+  body+=`<circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="${HR}" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/>`;
+  part.body=body;
+  return (ex.order||['aR','R','body','L','aL']).map(k=>part[k]).join('');
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grid=document.getElementById('grid');
+grid.innerHTML=EX.map((e,i)=>`<article class="card"><div class="stage"><svg viewBox="50 76 320 236" role="img" aria-label="${esc(e.t)} animáció"><g>${P[e.prop]}</g><g class="fig"></g></svg><span class="view">${esc(e.view)}</span><div class="ph"></div></div>
+<div class="body"><span class="num">${i+1}. gyakorlat</span><h2>${esc(e.t)}</h2><div class="dose">${e.dose.map(d=>`<b>${esc(d)}</b>`).join('')}</div><ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}</div></article>`).join('');
+const cards=[...grid.querySelectorAll('.card')].map((el,i)=>({el,ex:EX[i],g:el.querySelector('.fig'),ph:el.querySelector('.ph'),vis:true,last:''}));
+function draw(c,ms){const r=poseAt(c.ex,ms);c.g.innerHTML=figure(c.ex,r.P);if(r.lab!==c.last){c.ph.textContent=r.lab;c.last=r.lab}}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!reduce,clock=0,prev=null;
+const io=new IntersectionObserver(en=>{for(const x of en){const c=cards.find(c=>c.el===x.target);if(c)c.vis=x.isIntersecting}});
+cards.forEach(c=>io.observe(c.el));
+function staticPose(){cards.forEach(c=>{const k=c.ex.keys[1];c.g.innerHTML=figure(c.ex,k.P);c.ph.textContent=k.lab;c.last=k.lab})}
+function loop(ts){
+  if(prev!==null&&playing)clock+=ts-prev;prev=ts;
+  if(playing)cards.forEach(c=>{if(c.vis)draw(c,clock)});
+  requestAnimationFrame(loop);
+}
+const btn=document.getElementById('play');
+function setBtn(){btn.textContent=playing?'Szünet':'Lejátszás';btn.setAttribute('aria-pressed',String(playing))}
+btn.addEventListener('click',()=>{playing=!playing;setBtn()});
+staticPose();setBtn();requestAnimationFrame(loop);
+window.__renderAt=(ms)=>{playing=false;setBtn();cards.forEach(c=>draw(c,ms))};
+window.__renderKey=(k)=>{playing=false;setBtn();cards.forEach(c=>{c.g.innerHTML=figure(c.ex,c.ex.keys[k].P);c.ph.textContent=c.ex.keys[k].lab})};
+}
+</script>
+</body>
+</html>
