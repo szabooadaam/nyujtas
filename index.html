@@ -377,7 +377,7 @@ setInterval(()=>{if(reloadWanted&&!busy())location.reload()},1000);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   const hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)reloadSoon()});
-  navigator.serviceWorker.register('sw.js').then(reg=>{
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){hiddenAt=Date.now();return}
       reg.update().catch(()=>{});
