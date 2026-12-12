@@ -1,5 +1,5 @@
 // Nyújtás – offline gyorsítótár. Új kiadásnál emeld a verziót.
-const V = 'nyujtas-v1';
+const V = 'nyujtas-v3';
 const FILES = [
   './', './index.html', './engine.js', './manifest.webmanifest', './nyujtas.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
