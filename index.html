@@ -366,7 +366,25 @@ setTheme(th);showTab(TABS.some(t=>t.id===tb)?tb:'most');
 requestAnimationFrame(loop);
 window.__ny={showTab,openPlayer:(id,routine)=>{const e=EX.find(x=>x.id===id);const tab=TABS.find(t=>t.groups&&t.groups.includes(e.g));const l=routine?exOf(tab).filter(x=>x.timer):exOf(tab);openPlayer(l,l.indexOf(e),routine)},S,setTheme};
 
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+/* ---------- automatikus frissítés ----------
+   - új sw.js (verzióemelés) érkezésekor újratölt;
+   - ha az app sokáig a háttérben volt (iOS), visszatéréskor újratölt, így a friss változat jön;
+   - futó időzítő közben sosem tölt újra, csak utána. */
+let reloadWanted=false,hiddenAt=0;
+const busy=()=>S.open&&(S.state==='running'||S.state==='paused'||S.next>0);
+function reloadSoon(){reloadWanted=true;if(!busy())location.reload()}
+setInterval(()=>{if(reloadWanted&&!busy())location.reload()},1000);
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)reloadSoon()});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){hiddenAt=Date.now();return}
+      reg.update().catch(()=>{});
+      if(hiddenAt&&Date.now()-hiddenAt>10*60*1000&&!S.open)reloadSoon();
+    });
+  }).catch(()=>{});
+}
 })();
 </script>
 </body>
